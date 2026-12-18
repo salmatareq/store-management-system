@@ -4,7 +4,7 @@ import com.example.demo.dto.response.ProductResponse;
 import com.example.demo.entity.Category;
 import com.example.demo.entity.Product;
 import com.example.demo.entity.Supplier;
-import com.example.demo.exception.BusinessConflictException;
+import com.example.demo.exception.BusinessRuleException;
 import com.example.demo.exception.DuplicateResourceException;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.CategoryRepository;
@@ -98,7 +98,8 @@ public class ProductService {
     private void checkPriceChange(Integer oldPrice, Integer newPrice) {
         long difference = Math.abs((long) newPrice - oldPrice);
         if (difference * 2 > oldPrice) {
-            throw new BusinessConflictException("Price change cannot be greater than 50%");
+            throw new BusinessRuleException(
+                    "Price change cannot be greater than 50%");
         }
     }
 }
