@@ -3,14 +3,17 @@ package com.example.demo.service;
 
 import com.example.demo.dto.request.CategoryRequest;
 import com.example.demo.dto.response.CategoryResponse;
+import com.example.demo.dto.response.ProductResponse;
 import com.example.demo.entity.Category;
 import com.example.demo.entity.Product;
+import com.example.demo.exception.ResourceNotFoundException;
+import com.example.demo.exception.DuplicateResourceException;
+import com.example.demo.exception.BusinessRuleException;
 import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.ProductRepository;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -40,10 +43,7 @@ public class CategoryService {
 
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Category not found"
-                        ));
+                        new ResourceNotFoundException("Category not found"));
 
         return mapToResponse(category);
     }
@@ -51,10 +51,8 @@ public class CategoryService {
     public CategoryResponse createCategory(CategoryRequest request) {
 
         if (categoryRepository.existsByName(request.getName())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Category name already exists"
-            );
+            throw new DuplicateResourceException(
+                    "Category name already exists");
         }
 
         Category category = new Category(request.getName());
@@ -68,16 +66,11 @@ public class CategoryService {
 
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Category not found"
-                        ));
+                        new ResourceNotFoundException("Category not found"));
 
         if (categoryRepository.existsByNameAndIdNot(request.getName(), id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Category name already exists"
-            );
+            throw new DuplicateResourceException(
+                    "Category name already exists");
         }
 
         category.setName(request.getName());
@@ -91,19 +84,27 @@ public class CategoryService {
 
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Category not found"
-                        ));
+                        new ResourceNotFoundException("Category not found"));
 
         if (productRepository.existsByCategory_Id(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cannot delete category because it has products"
-            );
+            throw new BusinessRuleException(
+                    "Cannot delete category because it has products");
         }
 
         categoryRepository.delete(category);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getCategoryProducts(Long id) {
+
+        if (!categoryRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Category not found");
+        }
+
+        return productRepository.findAllByCategory_Id(id)
+                .stream()
+                .map(ProductResponse::new)
+                .toList();
     }
 
     private CategoryResponse mapToResponse(Category category) {

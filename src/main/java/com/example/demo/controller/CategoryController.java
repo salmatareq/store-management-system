@@ -6,7 +6,7 @@ import java.util.List;
 import com.example.demo.dto.request.CategoryRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-
+import com.example.demo.dto.response.ProductResponse;
 
 @RestController
 @RequestMapping("/api/categories")
@@ -43,5 +43,10 @@ public class CategoryController {
     public ResponseEntity<Void>  deleteCategory(@PathVariable Long id){
         categoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/products")
+    public List<ProductResponse> getCategoryProducts(@PathVariable Long id) {
+        return categoryService.getCategoryProducts(id);
     }
 }
