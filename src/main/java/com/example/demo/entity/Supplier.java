@@ -60,3 +60,4 @@ public class Supplier {
         this.city = city;
     }
 }
+}
