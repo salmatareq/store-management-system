@@ -10,18 +10,15 @@ public class Product {
     private Long id;
 
 
-    @Column(nullable = false)
     private String name;
-    @Column(nullable = false)
     private Integer price;
-    @Column(nullable = false)
     private Integer stock;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne
     @JoinColumn(name = "supplier_id", nullable = false)
     private Supplier supplier;
 
@@ -77,3 +74,4 @@ public class Product {
         stock += quantity;
     }
 }
+

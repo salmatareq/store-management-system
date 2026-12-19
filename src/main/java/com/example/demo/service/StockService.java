@@ -38,9 +38,8 @@ public class StockService {
         return new ProductResponse(productRepository.save(product));
     }
 
-    // بنقفل صف المنتج قبل ما نقرأ المخزون، عشان طلبين في نفس اللحظة ما يبيعوش أكتر من المتاح
     private Product lockProduct(Long id) {
-        return productRepository.findByIdForUpdate(id)
+        return productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("no product with id " + id));
     }
 }

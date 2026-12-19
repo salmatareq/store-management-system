@@ -65,7 +65,7 @@ public class ProductService {
     }
 
     public ProductResponse updateProduct(Long id, ProductRequest request) {
-        Product product = productRepository.findByIdForUpdate(id)
+        Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
         String name = request.getName().trim();
         if (productRepository.existsByNameAndIdNot(name, id)) {

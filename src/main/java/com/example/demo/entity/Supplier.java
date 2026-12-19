@@ -10,13 +10,10 @@ public class Supplier {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(length = 255)
     private String name;
 
-    @Column(length = 20)
     private String phone;
 
-    @Column(length = 60)
     private String city;
 
     public Supplier() {
@@ -60,4 +57,4 @@ public class Supplier {
         this.city = city;
     }
 }
-}
+
